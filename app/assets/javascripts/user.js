@@ -1,9 +1,8 @@
+// Turbolinksで画面遷移しても動くように、イベントはdocumentに登録する
 $(function() {
 
-  var currentUserId = $("#current_user_id").val();
-
 // 追加ボタンが押された時に、そのテキストとクラスを変更すると同時にinput要素にuser_idを持たせる
-  $(".chat-group-form").on("click", ".chat-group-user__btn--add", function(){
+  $(document).on("click", ".chat-group-form .chat-group-user__btn--add", function(){
     var addUserId = this.getAttribute("data-user-id");
     var addUser = $(this).parents('.chat-group-user');
     this.textContent = "削除"
@@ -19,7 +18,7 @@ $(function() {
   });
 
 // 削除ボタンが押された時に、そのテキストとクラスを変更すると同時にinput要素を削除する
-  $(".chat-group-form").on("click", ".chat-group-user__btn--remove", function(){
+  $(document).on("click", ".chat-group-form .chat-group-user__btn--remove", function(){
     var removeUser = $(this).parents(".chat-group-user");
     removeUser.remove();
   });
@@ -29,11 +28,12 @@ $(function() {
 //現在ログインしているユーザーは検索結果に表示させない
 
   function buildHtml(results) {
+    var currentUserId = $("#current_user_id").val();
     $.each(results, function(i, result) {
       if (result.id != currentUserId) {
         var html = $("<div>", { "class": "chat-group-user" });
         var htmlName = $("<div>", { "class": "chat-group-user__name" });
-        htmlName.append(result.name);
+        htmlName.text(result.name);
         var htmlBtn = $("<div>", { "class": "chat-group-user__btn" });
         var htmlBtnAdd = $("<div>", { "class": "chat-group-user__btn--add", text: "追加" });
         htmlBtnAdd.attr('data-user-id', result.id);
@@ -44,35 +44,46 @@ $(function() {
     });
   };
 
+  var preWord = "";
+  var request;
+
   function show_users(word) {
-    $.ajax({
+    var currentRequest = $.ajax({
       type: 'GET',
       url: '/users',
       data: { user: { name: word } },
       dataType: 'json'
-    })
-    .done(function(results) {
-      var html = buildHtml(results);
+    });
+    request = currentRequest;
+
+    currentRequest.done(function(results) {
+      // 入力が進んだ後に届いた古い検索結果は表示しない
+      if (request !== currentRequest) return;
+      $("#user_info").empty();
+      buildHtml(results);
     })
     .fail(function() {
+      if (request !== currentRequest) return;
       alert('error');
     });
   };
 
-  var preWord;
+  function resetSearch() {
+    request = null;
+    preWord = "";
+    $("#user_info").empty();
+  }
 
-  $("#keyword").on("keyup", function() {
-    var input = $(this).val();
-    var inputs = input.split(" ").filter(function(e) { return e; });
-    var word = inputs.join("|");
-    if (input.length === 0) {
-      $("#user_info").empty();
-    }
+  $(document).on("turbolinks:load", resetSearch);
 
-    if (word != preWord && input.length !== 0) {
-      $("#user_info").empty();
-      show_users(word)
+  $(document).on("keyup", "#keyword", function() {
+    var word = $(this).val().trim().replace(/\s+/g, " ");
+
+    if (word.length === 0) {
+      resetSearch();
+    } else if (word !== preWord) {
       preWord = word;
-    };
+      show_users(word);
+    }
   });
 });
