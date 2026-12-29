@@ -2,7 +2,8 @@ require 'rails_helper'
 
 describe MessagesController, type: :controller do
   let(:user) { create(:user) }
-  let(:chat_group) { create(:chat_group) }
+  let(:chat_group) { create(:chat_group).tap { |group| group.users << user } }
+  let(:other_group) { create(:chat_group) }
 
   before do
     sign_in user
@@ -43,14 +44,31 @@ describe MessagesController, type: :controller do
       get :index, params: { chat_group_id: chat_group }
       expect(assigns(:chat_groups)).to match_array(chat_groups)
     end
+
+    it "rejects a group the user does not belong to" do
+      %i[html json].each do |format|
+        expect {
+          get :index, params: { chat_group_id: other_group }, format: format
+        }.to raise_error ActiveRecord::RecordNotFound
+      end
+    end
   end
 
   describe "POST #create" do
 
     it "creates new message in database" do
       message = build(:message, chat_group_id: chat_group.id, user_id: user.id)
-      post :create,  params: {chat_group_id: chat_group.id, message: { body: message.body } }
-      change(Message, :count).by(1)
+      expect {
+        post :create,  params: {chat_group_id: chat_group.id, message: { body: message.body } }
+      }.to change(Message, :count).by(1)
+    end
+
+    it "rejects a group the user does not belong to" do
+      count = Message.count
+      expect {
+        post :create, params: { chat_group_id: other_group.id, message: { body: 'intrusion' } }
+      }.to raise_error ActiveRecord::RecordNotFound
+      expect(Message.count).to eq count
     end
 
     it "redirects to chat_group_messages_path" do

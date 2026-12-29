@@ -12,6 +12,7 @@ class ChatGroupsController < ApplicationController
 
   def create
     @chat_group = ChatGroup.new(chat_group_params)
+    @chat_group.users << current_user unless @chat_group.users.include?(current_user)
     if @chat_group.save
       redirect_to chat_group_messages_path(@chat_group), notice: 'チャットグループが作成されました。'
     else
@@ -40,7 +41,7 @@ class ChatGroupsController < ApplicationController
   end
 
   def set_chat_group
-    @chat_group = ChatGroup.find(params[:id])
+    @chat_group = current_user.chat_groups.find(params[:id])
   end
 end
 
