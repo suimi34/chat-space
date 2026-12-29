@@ -51,6 +51,9 @@ test:
 #
 production:
   <<: *default
+  encoding: utf8mb4
   database: <%= ENV['DB_NAME'] %>
   username: <%= ENV['DB_USER'] %>
   password: <%= ENV['DB_PASS'] %>
+  ssl_mode: verify_identity
+  sslca: /etc/ssl/certs/ca-certificates.crt

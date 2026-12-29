@@ -10,6 +10,9 @@ ENV SECRET_KEY_BASE=${SECRET_KEY_BASE}
 ENV LANG=C.UTF-8
 ENV TZ=Asia/Tokyo
 
+# Debian 11 (bullseye) is EOL and its security packages were moved to archive.debian.org
+RUN sed -i 's|http://deb.debian.org|http://archive.debian.org|g' /etc/apt/sources.list
+
 # Rails app lives here
 WORKDIR /rails
 
@@ -52,7 +55,7 @@ WORKDIR /rails
 
 # Install packages needed for deployment
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl default-mysql-client libvips libmariadb-dev-compat libmariadb-dev nodejs \
+    apt-get install --no-install-recommends -y ca-certificates curl default-mysql-client libvips libmariadb-dev-compat libmariadb-dev nodejs \
     imagemagick libmagickcore-dev libmagickwand-dev && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 

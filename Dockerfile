@@ -5,6 +5,9 @@ ENV LANG=C.UTF-8
 ENV TZ=Asia/Tokyo
 ENV RAILS_ENV=development
 
+# Debian 11 (bullseye) is EOL and its security packages were moved to archive.debian.org
+RUN sed -i 's|http://deb.debian.org|http://archive.debian.org|g' /etc/apt/sources.list
+
 RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
 
 RUN wget --quiet -O - /tmp/pubkey.gpg https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add - && \
