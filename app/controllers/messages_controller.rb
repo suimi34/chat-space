@@ -36,7 +36,7 @@ class MessagesController < ApplicationController
   end
 
   def set_chat_group_info
-    @chat_group = ChatGroup.find(params[:chat_group_id])
+    @chat_group = current_user.chat_groups.find(params[:chat_group_id])
     @users = @chat_group.users
   end
 end
