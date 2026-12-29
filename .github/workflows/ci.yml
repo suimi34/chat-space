@@ -33,6 +33,4 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
       - name: Build docker image
-        env:
-          RAILS_KEY: ${{ secrets.RAILS_KEY }}
-        run: "docker build -f Dockerfile.run --build-arg SECRET_KEY_BASE=$RAILS_KEY -t suimi34/chat-space:dev ."
+        run: docker build -f Dockerfile.run -t suimi34/chat-space:dev .
