@@ -4,9 +4,9 @@ $(function() {
   var refMessages;
 
   function buildHtml(message) {
-    var htmlName = $('<div class="view__messages__message__name">').append(message.name);
-    var htmlDate = $('<div class="view__messages__message__date">').append(message.date);
-    var htmlBody = $('<div class="view__messages__message__body">').append(message.body);
+    var htmlName = $('<div class="view__messages__message__name">').text(message.name);
+    var htmlDate = $('<div class="view__messages__message__date">').text(message.date);
+    var htmlBody = $('<div class="view__messages__message__body">').text(message.body);
     var element = $("<div>", { class: "view__messages__message" }).append(htmlName, htmlDate, htmlBody);
     if (message?.image?.url) {
       var htmlImage = document.createElement('img');
