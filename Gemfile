@@ -40,15 +40,11 @@ gem 'nokogiri', '>= 1.15.7', '< 1.18'
 
 gem 'faraday'
 
-# Use Unicorn as the app server
-# gem 'unicorn'
+# Use Puma as the app server (Puma 7 requires Ruby 3.0 or later)
+gem 'puma', '~> 6.6'
 
 # Use Capistrano for deployment
 # gem 'capistrano-rails', group: :development
-
-group :production do
-  gem 'unicorn'
-end
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
