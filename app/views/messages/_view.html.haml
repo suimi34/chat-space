@@ -15,5 +15,5 @@
     = f.text_field :body, placeholder: "type a message", class: "view__message--new__input"
     = f.label :image do
       %i.fa.fa-picture-o{ aria: { hidden: true } }
-    = f.file_field :image, class: "view__message--new__image"
+    = f.file_field :image, accept: ImageUpload::CONTENT_TYPES.keys.join(","), class: "view__message--new__image"
     = f.submit :Send, class: "view__message--new__button"

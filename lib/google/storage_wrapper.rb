@@ -11,12 +11,9 @@ class Google::StorageWrapper
                end
   end
 
-  def upload_image(file_path, file_name)
-    image = MiniMagick::Image.new(file_path)
-    image.resize('100x100')
-    image.write(file_path)
+  def upload_image(file_path, file_name, content_type)
     bucket = storage.bucket ENV["GOOGLE_CLOUD_BUCKET_NAME"] || 'chat-space'
-    file = bucket.create_file file_path, file_name
+    file = bucket.create_file file_path, file_name, content_type: content_type
   end
 
   def signed_url(file_name)
