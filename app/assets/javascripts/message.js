@@ -39,8 +39,8 @@ $(function() {
       wrapper.animate({ scrollTop: wrapper[0].scrollHeight }, 'normal');
       messageInput.val('');
     })
-    .fail(function() {
-      alert('error');
+    .fail(function(xhr) {
+      alert(xhr.responseJSON?.error || 'error');
     });
   });
 

@@ -1,6 +1,9 @@
 require 'rails_helper'
+require 'support/image_files'
 
 describe MessagesController, type: :controller do
+  include ImageFiles
+
   let(:user) { create(:user) }
   let(:chat_group) { create(:chat_group).tap { |group| group.users << user } }
   let(:other_group) { create(:chat_group) }
@@ -45,6 +48,15 @@ describe MessagesController, type: :controller do
       expect(assigns(:chat_groups)).to match_array(chat_groups)
     end
 
+    context "with views" do
+      render_views
+
+      it "limits the file picker to the accepted image types" do
+        get :index, params: { chat_group_id: chat_group }
+        expect(response.body).to include 'accept="image/jpeg,image/png,image/gif,image/webp"'
+      end
+    end
+
     it "rejects a group the user does not belong to" do
       %i[html json].each do |format|
         expect {
@@ -87,6 +99,36 @@ describe MessagesController, type: :controller do
       message = build(:message, :as_invalid_input)
       post :create,  params: {chat_group_id: chat_group.id, message: { body: message.body } }
       expect(response).to redirect_to chat_group_messages_path(chat_group)
+    end
+
+    context "with an image" do
+      let(:storage) { instance_double(Google::StorageWrapper, upload_image: true) }
+
+      before { allow(Google::StorageWrapper).to receive(:new).and_return(storage) }
+
+      def post_image(image, body: "hello", format: :html)
+        post :create, params: { chat_group_id: chat_group.id, message: { body: body, image: image } }, format: format
+      end
+
+      it "uploads the image and saves its path" do
+        expect { post_image(uploaded_image("png")) }.to change(Message, :count).by(1)
+        path = "uploads/message/#{Message.last.id}/photo.png"
+        expect(Message.last.image).to eq path
+        expect(storage).to have_received(:upload_image).with(anything, path, "image/png")
+      end
+
+      it "saves nothing and shows the reason if the image is rejected" do
+        expect { post_image(uploaded_content("text", filename: "photo.png")) }.not_to change(Message, :count)
+        expect(storage).not_to have_received(:upload_image)
+        expect(response).to redirect_to chat_group_messages_path(chat_group)
+        expect(flash[:alert]).to eq "画像はJPEG、PNG、GIF、WebPのみ投稿できます。"
+      end
+
+      it "returns the reason as json" do
+        post_image(uploaded_content("text", filename: "photo.png"), format: :json)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body["error"]).to eq "画像はJPEG、PNG、GIF、WebPのみ投稿できます。"
+      end
     end
   end
 end
